@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "scope": "CPU gradient checks through train._run_epoch; no performance experiment",
+  "torch": "2.5.1+cu121",
+  "cases": [
+    {
+      "mode": "all",
+      "pseudo_only": false,
+      "lambda_pseudo": 0.0,
+      "epoch": 0,
+      "main_expert_gradient": 0.19661174714565277,
+      "main_pseudo_gradient": 0.0,
+      "aux_expert_gradient": 0.04063376039266586,
+      "aux_pseudo_gradient": 0.04063376039266586,
+      "loss": 0.4248073697090149
+    },
+    {
+      "mode": "labeled_only",
+      "pseudo_only": false,
+      "lambda_pseudo": 0.0,
+      "epoch": 0,
+      "main_expert_gradient": 0.19661174714565277,
+      "main_pseudo_gradient": 0.0,
+      "aux_expert_gradient": 0.08126752078533173,
+      "aux_pseudo_gradient": 0.0,
+      "loss": 0.4248073697090149
+    },
+    {
+      "mode": "labeled_only",
+      "pseudo_only": true,
+      "lambda_pseudo": 0.0,
+      "epoch": 0,
+      "main_expert_gradient": 0.0,
+      "main_pseudo_gradient": 0.0,
+      "aux_expert_gradient": 0.0,
+      "aux_pseudo_gradient": 0.0,
+      "loss": 0.0
+    },
+    {
+      "mode": "labeled_only",
+      "pseudo_only": false,
+      "lambda_pseudo": 0.08,
+      "epoch": 99,
+      "main_expert_gradient": 0.19661174714565277,
+      "main_pseudo_gradient": 0.01561514288187027,
+      "aux_expert_gradient": 0.08126752078533173,
+      "aux_pseudo_gradient": 0.0,
+      "loss": 0.44597357511520386
+    }
+  ]
+}

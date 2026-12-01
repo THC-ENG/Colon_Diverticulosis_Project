@@ -1,0 +1,16 @@
+subset,split,source,center,n
+L_small,train,CVC-ClinicDB,,51
+L_small,train,Kvasir-SEG,,78
+L_small,val,CVC-ClinicDB,,10
+L_small,val,Kvasir-SEG,,22
+U_large,unlabeled,CVC-ClinicDB,,551
+U_large,unlabeled,Kvasir-SEG,,900
+U_large,unlabeled,PolypGen,C1,256
+U_large,unlabeled,PolypGen,C2,301
+U_large,unlabeled,PolypGen,C3,457
+U_large,unlabeled,PolypGen,C4,227
+external,test,CVC-300,,60
+external,test,CVC-ColonDB,,380
+external,test,ETIS,,196
+external,test,PolypGen,C5,208
+external,test,PolypGen,C6,88

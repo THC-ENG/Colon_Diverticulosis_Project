@@ -116,6 +116,12 @@ def _build_parser():
 
     p.add_argument("--norm-type", type=str, default=cfg.get("norm_type", "gn"), choices=["bn", "gn"])
     p.add_argument("--deep-supervision", action=argparse.BooleanOptionalAction, default=cfg.get("deep_supervision", True))
+    p.add_argument(
+        "--deep-supervision-targets",
+        choices=["all", "labeled_only"],
+        default=cfg.get("deep_supervision_targets", "all"),
+        help="Use labeled_only to keep pseudo labels out of auxiliary heads during loss-weight ablations.",
+    )
     p.add_argument("--ds-weight-d2", type=float, default=cfg.get("ds_weight_d2", 0.4))
     p.add_argument("--ds-weight-d3", type=float, default=cfg.get("ds_weight_d3", 0.2))
     p.add_argument("--ds-weight-d4", type=float, default=cfg.get("ds_weight_d4", 0.1))
@@ -482,10 +488,15 @@ def _run_epoch(model, loader, criterion, aux_criterion, optimizer, scaler, args,
 
                 aux_total = torch.zeros((), device=args.device)
                 if args.deep_supervision and aux_criterion is not None and aux_logits:
+                    aux_select = torch.ones(bs, dtype=torch.bool, device=args.device)
+                    if args.deep_supervision_targets == "labeled_only" and isinstance(criterion, StudentCompositeLoss):
+                        aux_select = (batch["is_labeled"].to(args.device) > 0.5) & (
+                            batch["is_pseudo"].to(args.device) < 0.5
+                        )
                     for w, aux_logit in zip([args.ds_weight_d2, args.ds_weight_d3, args.ds_weight_d4], aux_logits):
-                        if w <= 0:
+                        if w <= 0 or not aux_select.any():
                             continue
-                        aux_loss, _, _ = aux_criterion(aux_logit, masks)
+                        aux_loss, _, _ = aux_criterion(aux_logit[aux_select], masks[aux_select])
                         aux_total = aux_total + float(w) * aux_loss
                 loss = loss + aux_total
 

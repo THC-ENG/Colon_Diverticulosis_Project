@@ -1,0 +1,3 @@
+round,box_stage_assigned,box_stage_decisions,box_override,box_reject,candidates,mask_review_listed,mask_review_decided,mask_review_pass,mask_review_reject,mask_review_pending,accepted,acceptance_rate
+1,554,554,500,54,500,500,500,116,384,0,91,0.182
+2,1100,1097,1000,97,1000,1000,999,108,891,1,108,0.108

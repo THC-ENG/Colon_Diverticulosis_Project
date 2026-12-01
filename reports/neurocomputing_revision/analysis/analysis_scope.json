@@ -1,0 +1,8 @@
+{
+  "training_performed": false,
+  "seed": 42,
+  "inference": "Existing per-image metrics, no new performance experiment",
+  "teacher_training_ids": "Unresolved for archived checkpoints",
+  "score_quality_validation": "Human decisions only; reference-mask quality requires recovered mapping",
+  "independent_units": "Image IDs verified; patient and sequence grouping unavailable"
+}

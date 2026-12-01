@@ -1,5 +1,7 @@
 import argparse
 import csv
+import hashlib
+import json
 import os
 import random
 import re
@@ -532,7 +534,7 @@ def main():
     parser.add_argument("--mask-dir", type=str, default="data/processed_images/masks")
     parser.add_argument("--data-manifest", type=str, default="")
     parser.add_argument("--subset-filter", type=str, default="L_small")
-    parser.add_argument("--split-filter", type=str, default="train,val")
+    parser.add_argument("--split-filter", type=str, default="train")
     parser.add_argument("--mask-threshold", type=int, default=127)
     parser.add_argument("--init-lora-checkpoint", type=str, default="")
     parser.add_argument("--epochs", type=int, default=30)
@@ -721,6 +723,27 @@ def main():
             point_jitter_frac=float(args.point_jitter_frac),
         )
 
+    # Record the actual resolved inputs, not just a manifest filename. This
+    # cannot establish the provenance of old checkpoints retroactively.
+    def file_hash(path):
+        digest = hashlib.sha256()
+        with open(path, "rb") as handle:
+            for block in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(block)
+        return digest.hexdigest()
+
+    input_provenance = {
+        "args": vars(args).copy(),
+        "base_checkpoint_sha256": file_hash(args.checkpoint),
+        "init_checkpoint_sha256": file_hash(args.init_lora_checkpoint) if args.init_lora_checkpoint else None,
+        "manifest_sha256": file_hash(args.data_manifest) if args.data_manifest else None,
+        "samples": [{"id": pid, "image_path": str(img), "mask_path": str(mask),
+                     "image_sha256": file_hash(img), "mask_sha256": file_hash(mask)}
+                    for pid, img, mask in dataset.items],
+    }
+    Path(str(args.save_path) + ".inputs.json").write_text(
+        json.dumps(input_provenance, indent=2), encoding="utf-8")
+
     loader = DataLoader(
         dataset,
         batch_size=args.batch_size,
@@ -841,6 +864,7 @@ def main():
                     "sam_state_dict": sam.state_dict(),
                     "best_loss": best_loss,
                     "epoch": epoch,
+                    "input_provenance": input_provenance,
                     "lora_rank": enc_rank,
                     "lora_alpha": enc_alpha,
                     "encoder_lora_rank": enc_rank,

@@ -1,0 +1,9 @@
+{
+  "images_hashed": 3785,
+  "unique_byte_hashes": 3744,
+  "duplicate_groups": 24,
+  "external_unique_byte_hashes": 891,
+  "cross_partition_duplicate_groups": 0,
+  "duplicate_groups_with_different_mask_file_hashes": 11,
+  "scope": "Exact file bytes only. Re-encoding, near-duplicate frames and patient identity remain unverified."
+}

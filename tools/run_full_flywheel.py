@@ -1075,8 +1075,10 @@ def main():
     parser.add_argument("--large-mask-threshold", type=float, default=0.40)
     parser.add_argument("--max-large-mask-frac", type=float, default=0.35)
     parser.add_argument("--teacher-refresh-between-rounds", type=str, default="true")
-    parser.add_argument("--teacher-subset-filter", type=str, default="L_small,L_adapt_polypgen")
-    parser.add_argument("--teacher-refresh-subset-filter", type=str, default="L_small,L_adapt_polypgen,pseudo_round1")
+    parser.add_argument("--teacher-subset-filter", type=str, default="L_small")
+    parser.add_argument("--teacher-refresh-subset-filter", type=str, default="L_small,pseudo_round1")
+    parser.add_argument("--teacher-split-filter", type=str, default="train",
+                        help="Teacher training splits. Keep validation held out by default.")
     parser.add_argument("--manual-review-per-round", type=int, default=220)
     parser.add_argument("--manual-box-review-count", type=int, default=120)
     parser.add_argument("--manual-mask-review-count", type=int, default=100)
@@ -1329,7 +1331,7 @@ def main():
             "--checkpoint", args.base_sam_checkpoint,
             "--data-manifest", data_manifest_effective,
             "--subset-filter", str(args.teacher_subset_filter),
-            "--split-filter", "train,val",
+            "--split-filter", str(args.teacher_split_filter),
             *lora_common_args,
             "--save-path", str(teacher_r0),
         ],
@@ -1877,7 +1879,7 @@ def main():
                 "--checkpoint", args.base_sam_checkpoint,
                 "--data-manifest", str(teacher_train_manifest),
                 "--subset-filter", str(args.teacher_refresh_subset_filter),
-                "--split-filter", "train,val",
+                "--split-filter", str(args.teacher_split_filter),
                 *lora_common_args,
                 "--init-lora-checkpoint", str(teacher_r0),
                 "--save-path", str(teacher_r1),
@@ -2221,6 +2223,7 @@ def main():
         "pseudo_proposal_mix_mode_effective": str(effective_mix_mode),
         "pseudo_fallback_full_image": bool(args.pseudo_fallback_full_image),
         "teacher_subset_filter": str(args.teacher_subset_filter),
+        "teacher_split_filter": str(args.teacher_split_filter),
         "teacher_refresh_subset_filter": str(args.teacher_refresh_subset_filter),
         "lora_qc_subset_filter": str(args.lora_qc_subset_filter),
         "lora_qc_polypgen_dice_min": float(args.lora_qc_polypgen_dice_min),
